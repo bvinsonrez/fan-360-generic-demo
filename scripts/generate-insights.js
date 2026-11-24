@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Build-time insight generator: one model call per tab, number-checked against the digest.
-// Usage: OPENROUTER_API_KEY=... node scripts/generate-insights.js [--tab <id>]
-// Env: MODEL (OpenRouter slug), UPSTREAM_URL, RESERVED_FIGURES_FILE (optional extra guard).
+// Usage: ANTHROPIC_API_KEY=$(security find-generic-password -s anthropic-fan360 -w) node scripts/generate-insights.js [--tab <id>]
+// Env: MODEL, UPSTREAM_URL, RESERVED_FIGURES_FILE (optional extra guard). Never export the key in a shell profile.
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildModel } = require('../src/model');
@@ -10,8 +10,8 @@ const { checkInsight } = require('../src/ai/numcheck');
 const { createSegmentState } = require('../src/segments');
 
 const OUT = path.join(__dirname, '..', 'src', 'insights.json');
-const UPSTREAM = process.env.UPSTREAM_URL || 'https://openrouter.ai/api/v1/chat/completions';
-const MODEL = process.env.MODEL || 'anthropic/claude-haiku-4.5';
+const DEFAULT_UPSTREAM = 'https://api.anthropic.com/v1/messages';
+const DEFAULT_MODEL = 'claude-haiku-5-5';
 const MAX_RETRIES = 2;
 
 const SYSTEM = [
@@ -34,15 +34,39 @@ function reservedHits(insight, reserved) {
   return reserved.filter((r) => new RegExp('(^|[^0-9.,$])' + esc(r) + '($|[^0-9])').test(text));
 }
 
+// Anthropic Messages request: system is a top-level field, never a message. No sampling params (the API rejects them),
+// no thinking field (default), effort medium.
+function buildRequest(messages, env = process.env) {
+  const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n');
+  const body = {
+    model: env.MODEL || DEFAULT_MODEL,
+    max_tokens: 4000,
+    system,
+    messages: messages.filter((m) => m.role !== 'system'),
+    output_config: { effort: 'medium' },
+  };
+  return {
+    url: env.UPSTREAM_URL || DEFAULT_UPSTREAM,
+    init: {
+      method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+  };
+}
+
+// The reply may lead with a non-text block; find the text one.
+function extractText(json) {
+  const block = Array.isArray(json && json.content) ? json.content.find((c) => c && c.type === 'text') : undefined;
+  if (!block || typeof block.text !== 'string') throw new Error('reply has no text content block');
+  return block.text;
+}
+
 async function callModel(messages, fetchImpl = fetch) {
-  const res = await fetchImpl(UPSTREAM, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` },
-    body: JSON.stringify({ model: MODEL, messages, max_tokens: 600, temperature: 0.2 }),
-  });
+  const { url, init } = buildRequest(messages);
+  const res = await fetchImpl(url, init);
   if (!res.ok) throw new Error(`Upstream ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const json = await res.json();
-  return json.choices[0].message.content;
+  return extractText(await res.json());
 }
 
 function parseInsight(raw) {
@@ -85,7 +109,7 @@ async function main() {
   const ti = argv.indexOf('--tab');
   const tabs = ti >= 0 ? [argv[ti + 1]] : TAB_IDS;
   for (const t of tabs) if (!TAB_IDS.includes(t)) throw new Error(`Unknown tab ${t}`);
-  if (!process.env.OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY is not set');
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set');
   const model = buildModel();
   const ctx = { model, state: { role: 'sales', selectedFanId: null, segment: createSegmentState() } };
   const reserved = reservedList();
@@ -97,9 +121,9 @@ async function main() {
     if (r.insight) { byTab.set(tab, r.insight); console.log(`ok   ${tab}`); } else { failed++; console.error(`FAIL ${tab}: ${r.error}`); }
   }
   const insights = TAB_IDS.filter((t) => byTab.has(t)).map((t) => byTab.get(t));
-  fs.writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString(), model: MODEL, insights }, null, 2) + '\n');
+  fs.writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString(), model: process.env.MODEL || DEFAULT_MODEL, insights }, null, 2) + '\n');
   if (failed) process.exit(1);
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { generateForTab, SYSTEM };
+module.exports = { generateForTab, buildRequest, extractText, callModel, SYSTEM };
