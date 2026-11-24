@@ -20,6 +20,10 @@ const SYSTEM = [
   'Rules: summary is one or two sentences. trend is one sentence about a change or pattern. action is one sentence recommending a next step.',
   'Each claim must draw on two or more charts; sources lists the ids of the charts you used (at least 2, ids must exist in the digest).',
   'Use only numbers that appear in the digest (facts, derived, chart data), written the way the digest writes them or rounded from them. Never calculate new figures.',
+  'Write numbers the way a dashboard shows them: use K and M for thousands and millions (524K, $2.9M), never a bare number of 1,000 or more such as 523875, and quote percentages as the digest does.',
+  'Every claim and every recommended action must follow directly from the digest. Do not infer causes, name contact channels the digest does not list, or say something is the "largest", "fastest" or "most" unless the digest states or shows it. Where the digest says low-confidence links are shown but not merged, do not suggest merging them.',
+  'For the segments tab the digest is the default segment (all fans, email only); say "in this default segment" rather than describing all channels or all fans generally.',
+  'Chart ids (such as knownVsHeadcount) are for the sources list only; never write them in the summary, trend or action. Refer to a chart by what it shows.',
   'Write plainly. No em dashes, no hyphen used as a dash, no markdown, no filler.',
 ].join(' ');
 

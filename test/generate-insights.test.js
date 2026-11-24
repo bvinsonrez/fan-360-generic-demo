@@ -62,3 +62,8 @@ test('generator source has no OpenRouter or Bearer leftovers', () => {
   const src = fs.readFileSync(script, 'utf8');
   assert.ok(!/openrouter|Bearer/i.test(src));
 });
+
+test('system prompt carries the formatting and grounding rules', () => {
+  const { SYSTEM } = require('../scripts/generate-insights');
+  for (const frag of ['K and M', 'follow directly from the digest', 'default segment', 'never write them']) assert.ok(SYSTEM.includes(frag), frag);
+});

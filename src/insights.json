@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-11-24T20:55:53.849Z",
+  "model": "claude-haiku-5-5",
+  "insights": [
+    {
+      "tab": "ticketing",
+      "summary": "Ticket transfers sent rose to 161K in 2026, up 23 percent from 2025, while average scans per game fell to 19.9K, down 7 percent. Pass or bundle accounts grew in the same period.",
+      "trend": "Transfers rose 23 percent in 2026 while single game ticket accounts fell 15 percent.",
+      "action": "Review scan volume at Plaza Gate, which logged 524K scans in 2026, alongside the 161K transfers when planning entry staffing for upcoming home games.",
+      "sources": [
+        "transfers",
+        "attendanceByGame",
+        "planMix",
+        "scansByGate"
+      ]
+    },
+    {
+      "tab": "fnb",
+      "summary": "F&B and retail revenue reached $42.8M in 2026, down 6 percent from 2025 in both the category and point-of-sale views. Only 9.8% of transactions are tied to a person.",
+      "trend": "Mobile orders rose from $2.9M in 2025 to $3.3M in 2026, while Merchandise fell from $18.4M to $17.6M over the same period.",
+      "action": "Focus next steps on raising the share of transactions tied to a person, since only 9.8% are identified today.",
+      "sources": [
+        "categoryMix",
+        "venueMix",
+        "identifiedShare"
+      ]
+    },
+    {
+      "tab": "groups",
+      "summary": "Group bookings were flat in 2026 at 7.83K, but only 4% of the 368K group attendees have a name on file. Most attendee records are headcount only.",
+      "trend": "Attendees with a name on file fell 43 percent from 2025 to 2026, while headcount only rose 7 percent, and tours and premium bookings rose 9 percent overall.",
+      "action": "Prioritize collecting attendee names for upcoming groups in premium areas, since those bookings grew while headcount only records still make up most attendees.",
+      "sources": [
+        "bookingsByType",
+        "knownVsHeadcount",
+        "toursPremium"
+      ]
+    },
+    {
+      "tab": "fan360",
+      "summary": "848K source records resolve to 498K fans after 350K duplicate records are merged, and 333K of the links rest on high-confidence email or phone matches. The 21K low-confidence links are shown for review but not merged.",
+      "trend": "Fans in 2+ systems are worth 2.8x a single-system fan each year, $809 vs. $284, and 15% of fans appear in more than one system.",
+      "action": "Review the 21K low-confidence links that are shown but not merged before relying on them for fan records.",
+      "sources": [
+        "funnel",
+        "matchBreakdown",
+        "overlap",
+        "valueBySystems"
+      ]
+    },
+    {
+      "tab": "profile",
+      "summary": "Erik Lindgren has 3 recorded ticketing events and 3 F&B events, with no group or experience events. The fan is linked to one ticketing record and one F&B record.",
+      "trend": "Activity is split evenly between ticketing and F&B, with one source record in each system and no recorded group or experience events.",
+      "action": "Since the email channel is opted in and no group events are recorded, consider offering a group outing by email to build on the ticketing and F&B activity.",
+      "sources": [
+        "eventsBySystem",
+        "recordsBySource"
+      ]
+    },
+    {
+      "tab": "segments",
+      "summary": "In this default segment, 273K fans are eligible for Email after consent, and the projected Email revenue is $689K. The 498K fans matching the filters are reduced by the consent steps shown in the waterfall.",
+      "trend": "The consent waterfall removes 166K fans with no opt-in on record and 47K who opted out before the $689K Email projection is shown.",
+      "action": "Confirm the 273K eligible fans and the $689K Email projection before building an Email campaign from this default segment.",
+      "sources": [
+        "waterfall",
+        "projectedRevenue"
+      ]
+    },
+    {
+      "tab": "recs",
+      "summary": "Slipping Members has a projected value of $868K from 3.33K fans eligible by email, and Kids Club families without a plan follow at $664K from 16.0K eligible fans. The two segments together account for the largest share of projected value in this tab.",
+      "trend": "Kids Club families without a plan have 16.0K eligible fans by email, yet their projected value of $664K sits below the $868K projected for Slipping Members.",
+      "action": "Start with the 3.33K Slipping Members eligible by email, since that segment has the highest projected value of $868K in the chart.",
+      "sources": [
+        "projectedValue",
+        "eligibleBySegment"
+      ]
+    }
+  ]
+}
