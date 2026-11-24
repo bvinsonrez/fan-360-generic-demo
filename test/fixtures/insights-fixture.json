@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-11-24T00:00:00.000Z",
+  "model": "fixture",
+  "insights": [
+    { "tab": "ticketing", "summary": "Scans averaged 19.9K per game in 2026, down 7 percent from 2025, while 161K tickets were transferred.", "trend": "Pass or bundle accounts rose 15 percent and single game accounts fell 15 percent, so fans are moving toward commitments.", "action": "Follow up with the people who received the 161K transferred tickets and offer them a pass or bundle.", "sources": ["attendanceByGame", "planMix", "transfers"] },
+    { "tab": "fnb", "summary": "F&B and retail brought in $42.8M in 2026, about $25 per scan, yet only 9.8% of transactions tie to a person.", "trend": "Category revenue fell 6 percent against 2025, and most spend still carries no name.", "action": "Push loyalty sign-up at the point of sale to lift the 9.8% of transactions tied to a person.", "sources": ["categoryMix", "identifiedShare"] },
+    { "tab": "groups", "summary": "There were 7.83K group bookings in 2026 covering 368K attendees, and only 4% have a name on file.", "trend": "Named attendees fell 43 percent while headcount-only attendees rose 7 percent.", "action": "Capture attendee names at booking, since the 4% named share limits any follow-up.", "sources": ["knownVsHeadcount", "bookingsByType"] },
+    { "tab": "fan360", "summary": "848K source records resolve to 498K fans, and 15% of them appear in more than one system.", "trend": "Fans in 2+ systems are worth 2.8x as much: $809 a year against $284.", "action": "Use the 134K duplicate contacts removed as the clean list to start cross-system offers.", "sources": ["funnel", "overlap", "valueBySystems"] },
+    { "tab": "profile", "summary": "Erik Lindgren is linked across 2 systems at high match confidence.", "trend": "Ticketing and F&B each show 3 recorded events, and groups show none.", "action": "Offer a Triple Play Bundle renewal, since the group channel has nothing on this fan.", "sources": ["eventsBySystem", "recordsBySource"] },
+    { "tab": "segments", "summary": "Of 498K fans matching the filters, 273K are eligible by email, projecting $689K.", "trend": "Email delivers to 259K fans and 104K open it.", "action": "Add the SMS channel to widen reach beyond the 273K email-eligible fans.", "sources": ["waterfall", "projectedRevenue"] },
+    { "tab": "recs", "summary": "Slipping Members lead at $868K projected from 3.33K eligible fans.", "trend": "Their attendance change is down 68% against down 26% for all Members.", "action": "Start with Slipping Members, then Kids Club families without a plan at $664K.", "sources": ["projectedValue", "eligibleBySegment"] }
+  ]
+}
