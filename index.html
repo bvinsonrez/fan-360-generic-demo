@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <meta name="robots" content="noindex, nofollow">
+<meta name="ai-proxy" content="">
 <title>Fan 360 Demo</title>
 <style>
 :root {
@@ -32,7 +33,10 @@ body {
 .tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .tab-sep { width: 1px; align-self: stretch; background: var(--grey-light); margin: 4px 0; flex: none; }
 
-.app-main { flex: 1 1 auto; padding: 14px 24px 8px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.app-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 1280px; margin: 0 auto; }
+.app-body:has(#ai-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; max-width: 1680px; padding-right: 24px; }
+.app-main { padding: 14px 24px 8px; min-width: 0; }
+#ai-panel { margin-top: 14px; min-width: 0; }
 .loading, .placeholder { color: var(--slate); font-size: 16px; padding: 40px 0; }
 
 .sys-intro { margin: 0 0 10px; font-size: 15px; color: var(--ink); max-width: 980px; }
@@ -53,6 +57,8 @@ body {
 .app-footer { flex: none; background: var(--primary); color: var(--white); font-size: 12px; padding: 5px 24px; text-align: center; }
 
 @media (max-width: 900px) {
+  .app-body:has(#ai-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  #ai-panel { margin: 0 24px 8px; }
   .charts { grid-template-columns: 1fr; }
   .kpis { flex-wrap: wrap; }
   .kpi { flex: 1 1 140px; }
@@ -186,6 +192,38 @@ body {
 .rec-actions { display: flex; gap: 8px; margin-left: 36px; }
 @media (max-width: 900px) { .seg-layout, .rec-body { grid-template-columns: 1fr; } .rec-evidence { grid-column: 1; grid-row: auto; } }
 
+/* AI rail */
+#ai-panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 6px; align-self: start; position: sticky; top: 8px; max-height: calc(100vh - 16px); display: flex; flex-direction: column; overflow: hidden; }
+.ai-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--primary); color: var(--white); flex: none; }
+.ai-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.ai-toggle { font: inherit; font-size: 12px; font-weight: 600; color: var(--white); background: none; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+.ai-toggle:focus-visible, .ai-suggest:focus-visible, .ai-send:focus-visible, .ai-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ai-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 8px; overflow-y: auto; min-height: 0; }
+.ai-body[hidden] { display: none; }
+.ai-card { border-left: 4px solid var(--primary); background: var(--surface); border-radius: 0 6px 6px 0; padding: 8px 12px; }
+.ai-label { margin: 0 0 4px; font-size: 12px; color: var(--slate); }
+.ai-h { margin: 6px 0 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); }
+.ai-p { margin: 0; font-size: 14px; }
+.ai-suggest-box { display: flex; flex-direction: column; gap: 6px; }
+.ai-suggest { font: inherit; font-size: 13px; text-align: left; color: var(--primary); background: var(--white); border: 1px solid var(--grey-light); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.ai-suggest:hover { border-color: var(--primary); }
+.ai-thread { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.ai-msg { font-size: 14px; padding: 6px 10px; border-radius: 6px; max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-user { align-self: flex-end; background: var(--primary); color: var(--white); }
+.ai-assistant { align-self: flex-start; background: var(--surface); }
+.ai-error { align-self: flex-start; background: var(--surface); color: var(--slate); font-style: italic; }
+.ai-form { display: flex; gap: 6px; }
+.ai-input { flex: 1 1 auto; min-width: 0; font: inherit; border: 1px solid var(--grey); border-radius: 6px; padding: 6px 10px; }
+.ai-send { font: inherit; font-weight: 600; color: var(--white); background: var(--primary); border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+.ai-note { margin: 0; min-height: 0; font-size: 12px; color: var(--accent); }
+.ai-note:empty { display: none; }
+.ai-footer { margin: 0; font-size: 12px; color: var(--slate); }
+@media (max-width: 900px) { #ai-panel { position: static; max-height: none; } }
+.ai-analyze { font: inherit; font-weight: 600; color: var(--primary); background: var(--white); border: 1px solid var(--primary); border-radius: 6px; padding: 6px 12px; cursor: pointer; width: 100%; }
+.ai-analyze:hover { background: var(--surface); }
+.ai-analyze:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ai-analyze-box:empty { display: none; }
+
 </style>
 </head>
 <body>
@@ -194,13 +232,323 @@ body {
   <span class="chip">Synthetic data</span>
 </header>
 <nav class="tabbar" id="tabbar" aria-label="Demo sections"></nav>
+<div class="app-body">
 <main class="app-main" id="app"><p class="loading">Loading synthetic fan data…</p></main>
+<aside id="ai-panel" hidden aria-label="AI assistant"></aside>
+</div>
 <div class="footnote">Modeled from a 20,000-record synthetic sample, scaled ×25.</div>
 <footer class="app-footer">Demonstration with synthetic data, prepared by Resultant.</footer>
 <script src="vendor/chart.umd.min.js"></script>
 <script>
 (function () {
 var __defs = {
+"ai/client.js": function (module, exports, require) {
+// Browser client for the AI proxy. Every failure surfaces as AiUnavailable so the panel has one message to show.
+class AiUnavailable extends Error {
+  constructor(message) { super(message || 'AI assistant unavailable'); this.name = 'AiUnavailable'; }
+}
+
+const base = (url) => String(url).replace(/\/+$/, '');
+const post = (fetchImpl, url, path, payload, signal) => (fetchImpl || ((...a) => globalThis.fetch(...a)))(
+  `${base(url)}${path}`,
+  { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal },
+);
+
+// Yields text deltas. Throws AiUnavailable on non-2xx, network error, or a stream that ends without [DONE].
+// If the caller aborts, it ends quietly (an abort is not a failure).
+async function* streamChat({ url, tab, digest, history, question, signal, fetchImpl }) {
+  let res;
+  try {
+    res = await post(fetchImpl, url, '/chat', { tab, digest, history, question }, signal);
+  } catch (e) {
+    if (signal && signal.aborted) return;
+    throw new AiUnavailable(e && e.message);
+  }
+  if (!res.ok || !res.body) throw new AiUnavailable(`proxy returned ${res.status}`);
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  let done = false;
+  try {
+    while (!done) {
+      let chunk;
+      try {
+        chunk = await reader.read();
+      } catch (e) {
+        if (signal && signal.aborted) return;
+        throw new AiUnavailable(e && e.message);
+      }
+      if (signal && signal.aborted) return;
+      if (chunk.done) break;
+      buf += dec.decode(chunk.value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) !== -1) {
+        const line = buf.slice(0, idx).replace(/\r$/, '');
+        buf = buf.slice(idx + 1);
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (payload === '[DONE]') { done = true; break; }
+        let obj;
+        try { obj = JSON.parse(payload); } catch { continue; }
+        if (obj && typeof obj.t === 'string') yield obj.t;
+      }
+    }
+  } finally {
+    try { await reader.cancel(); } catch { /* already closed */ }
+  }
+  if (!done) throw new AiUnavailable('stream ended early');
+}
+
+async function analyze({ url, digest, signal, fetchImpl }) {
+  let res;
+  try {
+    res = await post(fetchImpl, url, '/analyze', { tab: 'segments', digest }, signal);
+  } catch (e) {
+    throw new AiUnavailable(e && e.message);
+  }
+  if (!res.ok) throw new AiUnavailable(`proxy returned ${res.status}`);
+  let json;
+  try { json = await res.json(); } catch { throw new AiUnavailable('bad reply'); }
+  if (!json || typeof json.summary !== 'string' || typeof json.action !== 'string') throw new AiUnavailable('bad reply');
+  return { summary: json.summary, action: json.action };
+}
+
+module.exports = { streamChat, analyze, AiUnavailable };
+
+},
+"ai/digests.js": function (module, exports, require) {
+// Compact per-tab digests for the AI panel. Built from the existing view models, never recomputed:
+// facts and chart values are exactly what the screen shows, so the model quotes rather than calculates.
+const { CHANNELS, SCALE } = require('../config');
+const { scaled, fmtCount, fmtMoney, fmtPct } = require('../format');
+const { applyFilters, consentWaterfall, projectResults, projectionDisplay, DEFAULT_FILTERS } = require('../segments');
+const { fanProfileView } = require('../views-profile');
+
+const TAB_IDS = ['ticketing', 'fnb', 'groups', 'fan360', 'profile', 'segments', 'recs'];
+const TITLES = {
+  ticketing: 'Ticketing & Entry', fnb: 'F&B & Retail', groups: 'Groups & Experiences', fan360: 'Fan 360',
+  profile: 'Individual View', segments: 'Segment Builder', recs: 'Segment Recommendations',
+};
+const MAX_LABELS = 12;
+
+const SUGGESTED = {
+  ticketing: ['Which plan type is growing fastest?', 'What happened to ticket transfers this season?', 'Where are fans entering the park?', 'What can ticketing data not tell us about these fans?'],
+  fnb: ['Which category drives the most F&B revenue?', 'How much F&B spend can we tie to a named fan?', 'How do mobile orders compare with the stands?', 'What can F&B data not tell us?'],
+  groups: ['How many group attendees do we know by name?', 'Which group types are growing?', 'How do premium bookings compare year over year?', 'What happens after a group outing?'],
+  fan360: ['Why does linking the systems matter?', 'How much more is a multi-system fan worth?', 'How confident are these matches?', 'How many duplicate contacts did linking remove?'],
+  profile: ['Summarize this fan in two sentences.', 'What is this fan likely to respond to?', 'Which systems know this fan?', 'What can this role not see?'],
+  segments: ['How many of these fans can we actually contact?', 'Why does consent remove so many fans?', 'Which channel looks strongest for this segment?', 'What would you change in this segment?'],
+  recs: ['Which segment should we start with and why?', 'What drives the top segment\'s projected value?', 'How is the projected value calculated?', 'Which segment is the riskiest bet?'],
+};
+
+const utf8Len = (s) => new TextEncoder().encode(s).length; // works in the browser bundle and in Node
+const digestBytes = (d) => utf8Len(JSON.stringify(d));
+
+const isYear = (l) => /^\d{4}$/.test(String(l));
+const pctChange = (last, prior) => (prior ? Math.round(((last - prior) / prior) * 100) : null);
+// Spelled out ('9 percent', not '9%') so a delta can never collide with a reserved on-screen figure token.
+const signed = (n) => (n === 0 ? 'flat, 0 percent' : `${n > 0 ? 'up' : 'down'} ${Math.abs(n)} percent`);
+
+function chartFrom(c) {
+  const keep = (a) => a.slice(-MAX_LABELS);
+  return {
+    id: c.id, title: c.title, unit: c.unit,
+    labels: keep(c.labels.map(String)),
+    series: c.series.map((s) => ({ name: s.name, data: keep(s.data) })),
+  };
+}
+
+// Whole-percent change between the last two seasons, one entry per series (or one total for season-per-series charts).
+function seasonDeltas(c) {
+  const out = [];
+  const sum = (a) => a.reduce((x, y) => x + (y === null ? 0 : y), 0);
+  if (c.labels.length >= 2 && c.labels.every(isYear)) {
+    const n = c.labels.length;
+    for (const s of c.series) {
+      const p = pctChange(s.data[n - 1], s.data[n - 2]);
+      if (p !== null) out.push({ label: `${c.title}, ${s.name}: ${c.labels[n - 1]} vs ${c.labels[n - 2]}`, value: signed(p) });
+    }
+  } else if (c.seasonSeries && c.series.length >= 2) {
+    const [a, b] = c.series.slice(-2);
+    const p = c.id === 'attendanceByGame'
+      ? pctChange(sum(b.data) / b.data.filter((v) => v !== null).length, sum(a.data) / a.data.filter((v) => v !== null).length)
+      : pctChange(sum(b.data), sum(a.data));
+    if (p !== null) out.push({ label: `${c.title}, ${c.id === 'attendanceByGame' ? 'average per game' : 'total'}: ${b.name} vs ${a.name}`, value: signed(p) });
+  }
+  return out;
+}
+
+function systemsDigest(tab, view) {
+  return {
+    tab, title: TITLES[tab],
+    facts: view.kpis.flatMap((k) => [{ label: k.label, value: k.value }, ...(k.note ? [{ label: `${k.label} (note)`, value: k.note }] : [])]),
+    charts: view.charts.map(chartFrom),
+    derived: view.charts.flatMap(seasonDeltas),
+  };
+}
+
+function fan360Digest(view) {
+  const parts = (id, title, v) => ({
+    id, title, unit: 'count', labels: v.names.slice(), series: [{ name: 'Count', data: v.labels.map((l, i) => v.parts[i]) }],
+  });
+  return {
+    tab: 'fan360', title: TITLES.fan360,
+    facts: [
+      ...view.kpis.flatMap((k) => [{ label: k.label, value: k.value }, ...(k.note ? [{ label: `${k.label} (note)`, value: k.note }] : [])]),
+      { label: 'Source records', value: view.funnel.totalLabel },
+      ...view.funnel.names.map((n, i) => ({ label: n, value: view.funnel.labels[i] })),
+      ...view.matchBreakdown.names.map((n, i) => ({ label: `Links: ${n}`, value: view.matchBreakdown.labels[i] })),
+    ],
+    charts: [
+      parts('funnel', 'Linkage funnel: source records to resolved fans', view.funnel),
+      parts('matchBreakdown', 'How each link was made', view.matchBreakdown),
+      chartFrom(view.overlap), chartFrom(view.valueBySystems),
+    ],
+    derived: Object.entries(view.takeaways).map(([k, v]) => ({ label: `Takeaway, ${k}`, value: v })),
+  };
+}
+
+function profileDigest(ctx) {
+  const { model, state } = ctx;
+  const fan = (state.selectedFanId && model.fanById.get(state.selectedFanId)) || model.fans.find((f) => f.heroId === 'H1');
+  const p = fanProfileView(fan, state.role, model.world);
+  const events = p.swimlanes.map((l) => ({ id: l.system, n: l.events.length }));
+  const bySource = {};
+  for (const s of p.sources) bySource[s.source] = (bySource[s.source] || 0) + 1;
+  return {
+    tab: 'profile', title: TITLES.profile,
+    facts: [
+      { label: 'Fan', value: p.header.name }, { label: 'Role view', value: p.header.roleLabel },
+      { label: 'Systems', value: String(p.header.systems) }, { label: 'Match confidence', value: String(p.header.confidence) },
+      ...p.fields.map((f) => ({ label: `${f.group}: ${f.label}`, value: f.value })),
+      ...p.household.map((h) => ({ label: h.label, value: h.value })),
+    ],
+    charts: [
+      { id: 'eventsBySystem', title: 'Recorded events by system', unit: 'count', labels: events.map((e) => e.id), series: [{ name: 'Events', data: events.map((e) => e.n) }] },
+      { id: 'recordsBySource', title: 'Source records linked to this fan', unit: 'count', labels: Object.keys(bySource), series: [{ name: 'Records', data: Object.values(bySource) }] },
+    ],
+    derived: [],
+  };
+}
+
+function activeFilters(filters) {
+  const out = [];
+  for (const [k, v] of Object.entries(filters)) {
+    const d = DEFAULT_FILTERS[k];
+    if (JSON.stringify(v) === JSON.stringify(d)) continue;
+    out.push({ label: `Filter: ${k}`, value: Array.isArray(v) ? v.join(', ') : String(v) });
+  }
+  return out;
+}
+
+function segmentsDigest(ctx) {
+  const { model, state } = ctx;
+  const seg = state.segment;
+  const matched = applyFilters(model.fans, seg.filters);
+  const facts = [{ label: 'Fans matching filters', value: fmtCount(scaled(matched.length)) }, ...activeFilters(seg.filters)];
+  const charts = [];
+  const rev = { labels: [], data: [] };
+  seg.channelIds.forEach((id, i) => {
+    const ch = CHANNELS.find((c) => c.id === id);
+    const w = consentWaterfall(matched, id);
+    const proj = projectResults(w.eligible, [id]);
+    const disp = projectionDisplay(proj).perChannel[0];
+    facts.push({ label: `Eligible after consent, ${ch.label}`, value: fmtCount(scaled(w.eligible)) });
+    for (const r of disp.rows) facts.push({ label: `${ch.label}: ${r.label}`, value: r.value });
+    rev.labels.push(ch.label); rev.data.push(Math.round(scaled(proj.perChannel[0].revenue)));
+    if (i === 0) {
+      charts.push({
+        id: 'waterfall', title: `Consent waterfall, ${ch.label}`, unit: 'count',
+        labels: ['Eligible after consent', ...w.steps.map((s) => s.label)],
+        series: [{ name: 'Fans', data: w.display.parts }],
+      });
+    }
+  });
+  charts.push({ id: 'projectedRevenue', title: 'Projected revenue by channel', unit: 'money', labels: rev.labels, series: [{ name: 'Revenue', data: rev.data }] });
+  return { tab: 'segments', title: TITLES.segments, facts, charts, derived: [] };
+}
+
+function recsDigest(model) {
+  const recs = model.recommendations;
+  return {
+    tab: 'recs', title: TITLES.recs,
+    facts: recs.flatMap((r) => [
+      { label: r.name, value: `${fmtCount(scaled(r.matched))} fans match, ${fmtCount(scaled(r.eligible))} eligible by email, projected ${fmtMoney(r.projectedValue)}` },
+      { label: `${r.name}: evidence`, value: `${r.evidence.label}: ${r.evidence.segmentValue} vs ${r.evidence.baselineValue}` },
+    ]),
+    charts: [
+      { id: 'projectedValue', title: 'Projected value by segment', unit: 'money', labels: recs.map((r) => r.name), series: [{ name: 'Projected value', data: recs.map((r) => Math.round(r.projectedValue)) }] },
+      { id: 'eligibleBySegment', title: 'Fans eligible by email, by segment', unit: 'count', labels: recs.map((r) => r.name), series: [{ name: 'Eligible fans', data: recs.map((r) => scaled(r.eligible)) }] },
+    ],
+    derived: [],
+  };
+}
+
+function buildDigest(tabId, ctx) {
+  const { model } = ctx;
+  switch (tabId) {
+    case 'ticketing': case 'fnb': case 'groups': return systemsDigest(tabId, model.views[tabId]);
+    case 'fan360': return fan360Digest(model.views.fan360);
+    case 'profile': return profileDigest(ctx);
+    case 'segments': return segmentsDigest(ctx);
+    case 'recs': return recsDigest(model);
+    default: throw new Error(`Unknown tab ${tabId}`);
+  }
+}
+
+module.exports = { buildDigest, digestBytes, SUGGESTED, TAB_IDS };
+
+},
+"ai/insights-data.js": function (module, exports, require) {
+module.exports = [];
+},
+"ai/numcheck.js": function (module, exports, require) {
+// Number check for generated insights: every number in the text must appear in the digest,
+// or match one at the precision the text writes it ("38%" matches 38.4).
+const UNIT = { K: 1e3, M: 1e6, B: 1e9 };
+const TOKEN = /(?<![A-Za-z0-9.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%|\s?percent\b|[KMB]\b|x\b)?/g;
+
+function tokens(text) {
+  const out = [];
+  for (const m of String(text).matchAll(TOKEN)) {
+    const decimals = m[2] ? m[2].length - 1 : 0;
+    const suffix = (m[3] || '').trim();
+    const mult = UNIT[suffix] || 1;
+    const value = parseFloat(m[1].replace(/,/g, '') + (m[2] || '')) * mult;
+    out.push({ value, tol: 0.5 * Math.pow(10, -decimals) * mult, pct: suffix === '%' || suffix === 'percent' });
+  }
+  return out;
+}
+
+const numbersIn = (text) => tokens(text).map((t) => Math.round(t.value * 1e6) / 1e6);
+
+function digestNumbers(d) {
+  const nums = [];
+  const addText = (s) => { for (const t of tokens(s)) nums.push(t.value); };
+  addText(d.title);
+  for (const f of [...d.facts, ...d.derived]) { addText(f.label); addText(f.value); }
+  for (const c of d.charts) {
+    addText(c.title); c.labels.forEach(addText);
+    for (const s of c.series) { addText(s.name); for (const v of s.data) if (typeof v === 'number') nums.push(v); }
+  }
+  return nums;
+}
+
+function checkInsight(insight, digest) {
+  const have = digestNumbers(digest);
+  const offenders = [];
+  for (const field of [insight.summary, insight.trend, insight.action]) {
+    for (const t of tokens(field)) {
+      const hit = have.some((v) => Math.abs(v - t.value) <= t.tol + 1e-9 || (t.pct && Math.abs(v * 100 - t.value) <= t.tol + 1e-9));
+      if (!hit) offenders.push(Math.round(t.value * 1e6) / 1e6);
+    }
+  }
+  return { ok: offenders.length === 0, offenders };
+}
+
+module.exports = { numbersIn, checkInsight };
+
+},
 "config.js": function (module, exports, require) {
 // All team constants, seed, scale, channels, rates and copy live here.
 const SEED = 20261105;
@@ -2150,6 +2498,195 @@ module.exports = {
 };
 
 },
+"ui/ai-panel.js": function (module, exports, require) {
+// Right-hand AI rail: static insight card, suggested questions, streamed chat. textContent only, never innerHTML,
+// so model output cannot inject markup. Failures show one short message and leave the card intact.
+const { streamChat, analyze, AiUnavailable } = require('../ai/client');
+
+const UNAVAILABLE = 'AI assistant unavailable right now';
+const MAX_QUESTION = 500;
+const MAX_HISTORY = 6;
+
+function node(tag, className, text) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function createPanel(root, opts) {
+  const { proxyUrl, insights = [], suggested = {}, fetchImpl } = opts;
+  const insightByTab = new Map(insights.map((i) => [i.tab, i]));
+  let state = null; // { tab, digest, turns }
+  let gen = 0; // bumped on every tab change; stale streams check it before touching the DOM
+  let controller = null;
+  let analyzeCtl = null;
+  let busy = false;
+  let analyzing = false;
+
+  root.textContent = '';
+  const header = node('div', 'ai-header');
+  header.appendChild(node('h2', 'ai-title', 'AI assistant'));
+  const toggle = node('button', 'ai-toggle', 'Hide');
+  toggle.setAttribute('type', 'button');
+  toggle.setAttribute('aria-expanded', 'true');
+  header.appendChild(toggle);
+  root.appendChild(header);
+
+  const body = node('div', 'ai-body');
+  const cardBox = node('div', 'ai-card-box');
+  const analyzeBox = node('div', 'ai-analyze-box');
+  const suggestBox = node('div', 'ai-suggest-box');
+  const thread = node('div', 'ai-thread');
+  thread.setAttribute('aria-live', 'polite');
+  const form = node('form', 'ai-form');
+  const input = node('input', 'ai-input');
+  input.setAttribute('type', 'text');
+  input.setAttribute('aria-label', 'Ask a question about this tab');
+  input.setAttribute('placeholder', 'Ask about this tab');
+  const send = node('button', 'ai-send', 'Ask');
+  send.setAttribute('type', 'submit');
+  form.appendChild(input);
+  form.appendChild(send);
+  const note = node('p', 'ai-note', '');
+  const footer = node('p', 'ai-footer', 'AI-generated from synthetic data. Questions are logged to improve this demo.');
+  for (const n of [cardBox, analyzeBox, suggestBox, thread, form, note, footer]) body.appendChild(n);
+  root.appendChild(body);
+
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Hide' : 'Show';
+    if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
+  });
+
+  function renderCard(tab) {
+    cardBox.textContent = '';
+    const ins = insightByTab.get(tab);
+    if (!ins) return;
+    const card = node('section', 'ai-card');
+    card.appendChild(node('p', 'ai-label', 'AI-generated from synthetic data'));
+    for (const [h, text] of [['Summary', ins.summary], ['Trend', ins.trend], ['Action', ins.action]]) {
+      card.appendChild(node('h3', 'ai-h', h));
+      card.appendChild(node('p', 'ai-p', text));
+    }
+    cardBox.appendChild(card);
+  }
+
+  function renderLive(result) {
+    cardBox.textContent = '';
+    const card = node('section', 'ai-card ai-live');
+    card.appendChild(node('p', 'ai-label', 'Generated live for this segment'));
+    card.appendChild(node('h3', 'ai-h', 'Summary'));
+    card.appendChild(node('p', 'ai-p', result.summary));
+    card.appendChild(node('h3', 'ai-h', 'Action'));
+    card.appendChild(node('p', 'ai-p', result.action));
+    cardBox.appendChild(card);
+  }
+
+  // Tab 6 only: one live call on the current segment digest. A failure leaves the static card in place.
+  async function analyzeNow() {
+    if (!state || state.tab !== 'segments' || analyzing) return;
+    analyzing = true;
+    note.textContent = '';
+    const myGen = gen;
+    const ctl = new AbortController();
+    analyzeCtl = ctl;
+    try {
+      const result = await analyze({ url: proxyUrl, digest: state.digest, signal: ctl.signal, fetchImpl });
+      if (myGen !== gen) return;
+      renderLive(result);
+    } catch (e) {
+      if (myGen !== gen) return;
+      note.textContent = UNAVAILABLE;
+    } finally {
+      if (myGen === gen) analyzing = false;
+    }
+  }
+
+  function renderAnalyze(tab) {
+    analyzeBox.textContent = '';
+    if (tab !== 'segments') return;
+    const b = node('button', 'ai-analyze', 'Analyze this segment');
+    b.setAttribute('type', 'button');
+    b.addEventListener('click', () => analyzeNow());
+    analyzeBox.appendChild(b);
+  }
+
+  function renderSuggested(tab) {
+    suggestBox.textContent = '';
+    for (const q of suggested[tab] || []) {
+      const b = node('button', 'ai-suggest', q);
+      b.setAttribute('type', 'button');
+      b.addEventListener('click', () => ask(q));
+      suggestBox.appendChild(b);
+    }
+  }
+
+  const scroll = () => { thread.scrollTop = thread.scrollHeight; };
+
+  async function ask(raw) {
+    const question = String(raw || '').trim();
+    if (!question || !state || busy) return;
+    if (question.length > MAX_QUESTION) { note.textContent = `Questions are limited to ${MAX_QUESTION} characters.`; return; }
+    note.textContent = '';
+    input.value = '';
+    busy = true;
+    const myGen = gen;
+    const st = state;
+    const history = st.turns.slice(-MAX_HISTORY);
+    const ctl = new AbortController();
+    controller = ctl;
+    thread.appendChild(node('div', 'ai-msg ai-user', question));
+    const bubble = node('div', 'ai-msg ai-assistant', '');
+    thread.appendChild(bubble);
+    scroll();
+    let answer = '';
+    try {
+      for await (const t of streamChat({ url: proxyUrl, tab: st.tab, digest: st.digest, history, question, signal: ctl.signal, fetchImpl })) {
+        if (myGen !== gen) return;
+        answer += t;
+        bubble.textContent = answer;
+        scroll();
+      }
+      if (myGen !== gen) return;
+      if (!answer) throw new AiUnavailable('empty answer');
+      st.turns.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+    } catch (e) {
+      if (myGen !== gen) return;
+      bubble.className = 'ai-msg ai-error';
+      bubble.textContent = UNAVAILABLE;
+    } finally {
+      if (myGen === gen) busy = false;
+    }
+  }
+
+  form.addEventListener('submit', (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    return ask(input.value);
+  });
+
+  function update(tabId, digest) {
+    if (controller) controller.abort();
+    if (analyzeCtl) analyzeCtl.abort();
+    gen += 1;
+    busy = false;
+    analyzing = false;
+    state = { tab: tabId, digest, turns: [] };
+    thread.textContent = '';
+    note.textContent = '';
+    input.value = '';
+    renderCard(tabId);
+    renderAnalyze(tabId);
+    renderSuggested(tabId);
+  }
+
+  return { update };
+}
+
+module.exports = { createPanel, UNAVAILABLE };
+
+},
 "ui/charts.js": function (module, exports, require) {
 // Chart.js wrappers. Every tick, tooltip and data label goes through fmtChartValue.
 const { PALETTE } = require('../config');
@@ -2374,6 +2911,9 @@ const { renderFan360 } = require('./tab-fan360');
 const { renderProfile } = require('./tab-profile');
 const { renderSegments } = require('./tab-segments');
 const { renderRecs } = require('./tab-recs');
+const aiPanelMod = require('./ai-panel');
+const { buildDigest, SUGGESTED } = require('../ai/digests');
+const insightsData = require('../ai/insights-data');
 
 const TAB_GROUPS = [
   { label: 'Your systems today', tabs: [
@@ -2392,6 +2932,7 @@ const TAB_IDS = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.id));
 
 const state = { tab: 'ticketing', role: 'sales', selectedFanId: null, segment: createSegmentState() };
 let model = null;
+let aiPanel = null;
 
 // Renderer signature: (container, { model, state, goTo, setState, payload }).
 const TABS = {
@@ -2456,8 +2997,9 @@ function render(payload) {
   renderTabBar();
   if (!model) return;
   const renderer = TABS[state.tab];
-  if (renderer) renderer(container, { model, state, goTo, setState, payload });
+  if (renderer) renderer(container, { model, state, goTo, setState, payload, notify: syncAi });
   else renderPlaceholder(container, state.tab);
+  syncAi();
 }
 
 function goTo(tabId, payload) {
@@ -2473,8 +3015,28 @@ function setState(patch) {
 
 function onTabClick(id) { goTo(id); }
 
+// AI rail: only exists when the build set a proxy URL. Any failure here must never break the demo.
+function initAi() {
+  aiPanel = null;
+  try {
+    const meta = document.querySelector('meta[name="ai-proxy"]');
+    const proxyUrl = meta && meta.content ? String(meta.content).trim() : '';
+    const root = document.getElementById('ai-panel');
+    if (!proxyUrl || !root) return;
+    aiPanel = aiPanelMod.createPanel(root, { proxyUrl, insights: insightsData, suggested: SUGGESTED });
+    root.removeAttribute('hidden');
+  } catch { aiPanel = null; }
+}
+
+// Called after every full render and, via ctx.notify, after in-tab repaints (filters, role, fan) so the digest stays current.
+function syncAi() {
+  if (!aiPanel || !model) return;
+  try { aiPanel.update(state.tab, buildDigest(state.tab, { model, state })); } catch { /* panel is optional */ }
+}
+
 function mount(m) {
   model = m;
+  initAi();
   render();
 }
 
@@ -2734,8 +3296,8 @@ function renderProfile(container, ctx) {
   }
   function paintAll() { paintChips(); paintToggle(); paintResults(); paintBody(); }
   // Only the profile, chips and results repaint, so the search box keeps focus and text.
-  function onPick(fanId) { state.selectedFanId = fanId; paintAll(); }
-  function onRole(role) { state.role = role; paintAll(); }
+  function onPick(fanId) { state.selectedFanId = fanId; paintAll(); if (ctx.notify) ctx.notify(); }
+  function onRole(role) { state.role = role; paintAll(); if (ctx.notify) ctx.notify(); }
 
   search.addEventListener('input', paintResults);
   bar.appendChild(node('span', 'pf-bar-label', 'Hero fans'));
@@ -3006,6 +3568,7 @@ function renderProjection(parent, disp, empty) {
 
 function renderSegments(container, ctx) {
   const { model, state } = ctx;
+  let ready = false; // the first paint is covered by main's render; later repaints notify the AI panel
   if (!state.segment) state.segment = createSegmentState();
   if (!state.savedSegments) state.savedSegments = [];
 
@@ -3220,6 +3783,7 @@ function renderSegments(container, ctx) {
       }
       resultsPanel.appendChild(box);
     }
+    if (ready && ctx.notify) ctx.notify();
   }
 
   // Save row sits under the rail so both roles can reach it.
@@ -3246,6 +3810,7 @@ function renderSegments(container, ctx) {
   paintRail();
   paintSaved();
   paintResults();
+  ready = true;
 }
 
 module.exports = { renderSegments, describeFilters, CONTROL_BY_KEY };

@@ -26,4 +26,8 @@ Requires Node 18 or later. There are no dependencies to install.
 - `npm test` runs the test suite.
 - `npm run build` regenerates `index.html` from `src/`.
 
+## AI panel (optional)
+
+A right-hand panel adds an AI insight card per tab and a live chat. It needs a small proxy (a Cloudflare Worker in `worker/`) that holds the Anthropic API key, so the key never reaches the page. Without a proxy URL at build time the panel is hidden and the demo behaves exactly as above: it needs no server and no network connection. Setup, deploy and key handling are in `docs/AI-PANEL-RUNBOOK.md`.
+
 `src/` holds the data generator, identity linkage, views and UI. `test/` holds the tests. `vendor/` holds Chart.js and `assets/` holds the wordmark.
