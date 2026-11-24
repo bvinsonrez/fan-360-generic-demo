@@ -1,3 +1,7 @@
 node_modules
 .DS_Store
 screenshots/
+.dev.vars
+worker/.dev.vars
+worker/node_modules
+worker/.wrangler

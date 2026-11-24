@@ -1,0 +1,14 @@
+name = "fan360-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fan360-ai"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+MODEL = "claude-haiku-5-5"
+UPSTREAM_URL = "https://api.anthropic.com/v1/messages"
+
+# Secrets (set with `wrangler secret put`, never in this file): ANTHROPIC_API_KEY, IP_SALT
