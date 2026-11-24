@@ -27,3 +27,14 @@ test('footnote and chip present, wordmark relative', () => {
 test('all template slots filled', () => {
   assert.ok(!html.includes('{{'));
 });
+
+test('ai panel container present and hidden by default', () => {
+  assert.ok(html.includes('<aside id="ai-panel" hidden'));
+});
+test('proxy meta slot is filled, empty by default', () => {
+  assert.ok(html.includes('<meta name="ai-proxy" content="">'));
+  assert.ok(!html.includes('{{'));
+});
+test('no api key shaped strings', () => {
+  assert.ok(!/sk-[A-Za-z0-9_-]{16,}/.test(html));
+});

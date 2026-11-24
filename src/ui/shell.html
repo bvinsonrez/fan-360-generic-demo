@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <meta name="robots" content="noindex, nofollow">
+<meta name="ai-proxy" content="{{AI_PROXY_URL}}">
 <title>Fan 360 Demo</title>
 <style>
 {{STYLE}}
@@ -16,7 +17,10 @@
   <span class="chip">{{CHIP}}</span>
 </header>
 <nav class="tabbar" id="tabbar" aria-label="Demo sections"></nav>
+<div class="app-body">
 <main class="app-main" id="app"><p class="loading">Loading synthetic fan data…</p></main>
+<aside id="ai-panel" hidden aria-label="AI assistant"></aside>
+</div>
 <div class="footnote">{{FOOTNOTE}}</div>
 <footer class="app-footer">{{FOOTER}}</footer>
 <script src="vendor/chart.umd.min.js"></script>

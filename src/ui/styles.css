@@ -23,7 +23,10 @@ body {
 .tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .tab-sep { width: 1px; align-self: stretch; background: var(--grey-light); margin: 4px 0; flex: none; }
 
-.app-main { flex: 1 1 auto; padding: 14px 24px 8px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.app-body { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 1280px; margin: 0 auto; }
+.app-body:has(#ai-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; max-width: 1680px; padding-right: 24px; }
+.app-main { padding: 14px 24px 8px; min-width: 0; }
+#ai-panel { margin-top: 14px; min-width: 0; }
 .loading, .placeholder { color: var(--slate); font-size: 16px; padding: 40px 0; }
 
 .sys-intro { margin: 0 0 10px; font-size: 15px; color: var(--ink); max-width: 980px; }
@@ -44,6 +47,8 @@ body {
 .app-footer { flex: none; background: var(--primary); color: var(--white); font-size: 12px; padding: 5px 24px; text-align: center; }
 
 @media (max-width: 900px) {
+  .app-body:has(#ai-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  #ai-panel { margin: 0 24px 8px; }
   .charts { grid-template-columns: 1fr; }
   .kpis { flex-wrap: wrap; }
   .kpi { flex: 1 1 140px; }

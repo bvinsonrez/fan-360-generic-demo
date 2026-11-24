@@ -64,6 +64,7 @@ function build() {
     '{{FOOTER}}': escapeHtml(COPY.footer),
     '{{FOOTNOTE}}': escapeHtml(COPY.footnote),
     '{{CHIP}}': escapeHtml(COPY.chip),
+    '{{AI_PROXY_URL}}': escapeHtml(process.env.AI_PROXY_URL || '').replace(/"/g, '&quot;'),
     '{{SCRIPT}}': bundle(), // last, so nothing inside the bundle is re-scanned for slots
   };
   let html = shell;
