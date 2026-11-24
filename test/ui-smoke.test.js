@@ -166,3 +166,104 @@ test('waterfall eligible equals pinned eligible for every selected channel', () 
   assert.equal(pinned.length, 4);
   assert.deepEqual(wf, pinned);
 });
+
+// ---- AI panel wiring (main.js) ----
+const aiPanelMod = require('../src/ui/ai-panel');
+const { SUGGESTED, TAB_IDS: AI_TABS } = require('../src/ai/digests');
+const { setFilter } = require('../src/segments');
+
+const savedDoc = globalThis.document;
+globalThis.document = undefined; // main.js auto-mounts when a document exists; load it inert
+const main = require('../src/ui/main');
+globalThis.document = savedDoc;
+
+function mkDoc(proxy) {
+  const nodes = { tabbar: makeNode('nav'), app: makeNode('main'), 'ai-panel': makeNode('aside') };
+  nodes['ai-panel'].setAttribute('hidden', '');
+  return {
+    nodes,
+    createElement: makeNode,
+    getElementById: (id) => nodes[id] || null,
+    querySelector: (sel) => (sel === 'meta[name="ai-proxy"]' && proxy !== undefined ? { content: proxy } : null),
+  };
+}
+function mountWith(proxy, fetchImpl) {
+  const doc = mkDoc(proxy);
+  globalThis.document = doc;
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => { calls.push({ url, body: init && init.body ? JSON.parse(init.body) : null }); return fetchImpl ? fetchImpl(url, init) : new Response('{}', { status: 500 }); };
+  const updates = [];
+  const realCreate = aiPanelMod.createPanel;
+  aiPanelMod.createPanel = (root, o) => { const p = realCreate(root, o); return { update(tab, d) { updates.push([tab, d]); return p.update(tab, d); } }; };
+  main.state.tab = 'ticketing'; main.state.role = 'sales'; main.state.selectedFanId = null; main.state.segment = createSegmentState();
+  main.mount(M);
+  const restore = () => { globalThis.fetch = realFetch; aiPanelMod.createPanel = realCreate; globalThis.document = savedDoc; };
+  return { doc, calls, updates, restore, panel: doc.nodes['ai-panel'] };
+}
+
+test('no proxy URL (meta absent or empty): panel stays hidden, no network call on any tab', () => {
+  for (const proxy of [undefined, '']) {
+    const t = mountWith(proxy);
+    try {
+      for (const id of AI_TABS) main.goTo(id);
+      assert.equal(t.calls.length, 0, `proxy=${proxy}`);
+      assert.notEqual(t.panel.getAttribute('hidden'), null);
+      assert.equal(find(t.panel, 'ai-header').length, 0);
+      assert.equal(t.updates.length, 0);
+    } finally { t.restore(); }
+  }
+});
+
+test('proxy URL set: panel shows and update runs once per tab switch with the matching tab id', () => {
+  const t = mountWith('https://w.example');
+  try {
+    assert.equal(t.panel.getAttribute('hidden'), null);
+    assert.deepEqual(t.updates.map((u) => u[0]), ['ticketing']);
+    t.updates.length = 0;
+    for (const id of AI_TABS) main.goTo(id);
+    assert.deepEqual(t.updates.map((u) => u[0]), AI_TABS);
+    for (const [tab, d] of t.updates) assert.equal(d.tab, tab);
+    assert.equal(t.calls.length, 0, 'switching tabs never calls the network');
+    main.goTo('fnb');
+    assert.equal(find(t.panel, 'ai-suggest')[0].textContent, SUGGESTED.fnb[0]);
+  } finally { t.restore(); }
+});
+
+test('tab 6: analyze button calls /analyze once with a digest that reflects current filters', async () => {
+  const reply = () => new Response(JSON.stringify({ summary: 'LIVE SUMMARY', action: 'LIVE ACTION' }), { status: 200 });
+  const t = mountWith('https://w.example', reply);
+  try {
+    main.state.segment = setFilter(createSegmentState(), 'groupOutingsMin', 2);
+    main.goTo('segments');
+    assert.equal(find(t.panel, 'ai-analyze').length, 1);
+    await find(t.panel, 'ai-analyze')[0].listeners.click();
+    assert.equal(t.calls.length, 1);
+    assert.equal(t.calls[0].url, 'https://w.example/analyze');
+    assert.ok(t.calls[0].body.digest.facts.some((f) => f.label === 'Filter: groupOutingsMin'));
+    const text = t.panel.textContent;
+    assert.ok(text.includes('LIVE SUMMARY') && text.includes('LIVE ACTION') && text.includes('Generated live for this segment'));
+    main.goTo('fnb');
+    assert.equal(find(t.panel, 'ai-analyze').length, 0, 'button only on tab 6');
+  } finally { t.restore(); }
+});
+
+test('tab 6 and tab 5 changes notify the panel so the digest and stream stay current', () => {
+  const t = mountWith('https://w.example');
+  try {
+    main.goTo('segments');
+    t.updates.length = 0;
+    const ctl = withAttr(t.doc.nodes.app, 'data-filter', 'keptTransferring2026')[0];
+    ctl.checked = true;
+    ctl.listeners.change();
+    assert.equal(t.updates.length, 1);
+    assert.equal(t.updates[0][0], 'segments');
+    assert.ok(t.updates[0][1].facts.some((f) => f.label === 'Filter: keptTransferring2026'));
+    main.goTo('profile');
+    t.updates.length = 0;
+    find(t.doc.nodes.app, 'role-btn')[1].listeners.click();
+    assert.equal(t.updates.length, 1);
+    assert.equal(t.updates[0][0], 'profile');
+    assert.ok(t.updates[0][1].facts.some((f) => f.label === 'Role view' && /Privacy/i.test(f.value)));
+  } finally { t.restore(); }
+});

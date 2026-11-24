@@ -125,6 +125,7 @@ function renderProjection(parent, disp, empty) {
 
 function renderSegments(container, ctx) {
   const { model, state } = ctx;
+  let ready = false; // the first paint is covered by main's render; later repaints notify the AI panel
   if (!state.segment) state.segment = createSegmentState();
   if (!state.savedSegments) state.savedSegments = [];
 
@@ -339,6 +340,7 @@ function renderSegments(container, ctx) {
       }
       resultsPanel.appendChild(box);
     }
+    if (ready && ctx.notify) ctx.notify();
   }
 
   // Save row sits under the rail so both roles can reach it.
@@ -365,6 +367,7 @@ function renderSegments(container, ctx) {
   paintRail();
   paintSaved();
   paintResults();
+  ready = true;
 }
 
 module.exports = { renderSegments, describeFilters, CONTROL_BY_KEY };

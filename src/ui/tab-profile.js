@@ -162,8 +162,8 @@ function renderProfile(container, ctx) {
   }
   function paintAll() { paintChips(); paintToggle(); paintResults(); paintBody(); }
   // Only the profile, chips and results repaint, so the search box keeps focus and text.
-  function onPick(fanId) { state.selectedFanId = fanId; paintAll(); }
-  function onRole(role) { state.role = role; paintAll(); }
+  function onPick(fanId) { state.selectedFanId = fanId; paintAll(); if (ctx.notify) ctx.notify(); }
+  function onRole(role) { state.role = role; paintAll(); if (ctx.notify) ctx.notify(); }
 
   search.addEventListener('input', paintResults);
   bar.appendChild(node('span', 'pf-bar-label', 'Hero fans'));

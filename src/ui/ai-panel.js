@@ -1,6 +1,6 @@
 // Right-hand AI rail: static insight card, suggested questions, streamed chat. textContent only, never innerHTML,
 // so model output cannot inject markup. Failures show one short message and leave the card intact.
-const { streamChat, AiUnavailable } = require('../ai/client');
+const { streamChat, analyze, AiUnavailable } = require('../ai/client');
 
 const UNAVAILABLE = 'AI assistant unavailable right now';
 const MAX_QUESTION = 500;
@@ -19,7 +19,9 @@ function createPanel(root, opts) {
   let state = null; // { tab, digest, turns }
   let gen = 0; // bumped on every tab change; stale streams check it before touching the DOM
   let controller = null;
+  let analyzeCtl = null;
   let busy = false;
+  let analyzing = false;
 
   root.textContent = '';
   const header = node('div', 'ai-header');
@@ -32,6 +34,7 @@ function createPanel(root, opts) {
 
   const body = node('div', 'ai-body');
   const cardBox = node('div', 'ai-card-box');
+  const analyzeBox = node('div', 'ai-analyze-box');
   const suggestBox = node('div', 'ai-suggest-box');
   const thread = node('div', 'ai-thread');
   thread.setAttribute('aria-live', 'polite');
@@ -46,7 +49,7 @@ function createPanel(root, opts) {
   form.appendChild(send);
   const note = node('p', 'ai-note', '');
   const footer = node('p', 'ai-footer', 'AI-generated from synthetic data. Questions are logged to improve this demo.');
-  for (const n of [cardBox, suggestBox, thread, form, note, footer]) body.appendChild(n);
+  for (const n of [cardBox, analyzeBox, suggestBox, thread, form, note, footer]) body.appendChild(n);
   root.appendChild(body);
 
   toggle.addEventListener('click', () => {
@@ -67,6 +70,46 @@ function createPanel(root, opts) {
       card.appendChild(node('p', 'ai-p', text));
     }
     cardBox.appendChild(card);
+  }
+
+  function renderLive(result) {
+    cardBox.textContent = '';
+    const card = node('section', 'ai-card ai-live');
+    card.appendChild(node('p', 'ai-label', 'Generated live for this segment'));
+    card.appendChild(node('h3', 'ai-h', 'Summary'));
+    card.appendChild(node('p', 'ai-p', result.summary));
+    card.appendChild(node('h3', 'ai-h', 'Action'));
+    card.appendChild(node('p', 'ai-p', result.action));
+    cardBox.appendChild(card);
+  }
+
+  // Tab 6 only: one live call on the current segment digest. A failure leaves the static card in place.
+  async function analyzeNow() {
+    if (!state || state.tab !== 'segments' || analyzing) return;
+    analyzing = true;
+    note.textContent = '';
+    const myGen = gen;
+    const ctl = new AbortController();
+    analyzeCtl = ctl;
+    try {
+      const result = await analyze({ url: proxyUrl, digest: state.digest, signal: ctl.signal, fetchImpl });
+      if (myGen !== gen) return;
+      renderLive(result);
+    } catch (e) {
+      if (myGen !== gen) return;
+      note.textContent = UNAVAILABLE;
+    } finally {
+      if (myGen === gen) analyzing = false;
+    }
+  }
+
+  function renderAnalyze(tab) {
+    analyzeBox.textContent = '';
+    if (tab !== 'segments') return;
+    const b = node('button', 'ai-analyze', 'Analyze this segment');
+    b.setAttribute('type', 'button');
+    b.addEventListener('click', () => analyzeNow());
+    analyzeBox.appendChild(b);
   }
 
   function renderSuggested(tab) {
@@ -124,13 +167,16 @@ function createPanel(root, opts) {
 
   function update(tabId, digest) {
     if (controller) controller.abort();
+    if (analyzeCtl) analyzeCtl.abort();
     gen += 1;
     busy = false;
+    analyzing = false;
     state = { tab: tabId, digest, turns: [] };
     thread.textContent = '';
     note.textContent = '';
     input.value = '';
     renderCard(tabId);
+    renderAnalyze(tabId);
     renderSuggested(tabId);
   }
 

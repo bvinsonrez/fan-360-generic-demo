@@ -21,10 +21,27 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// src/insights.json (committed output of `npm run insights`) becomes the ai/insights-data module; no file means no insight cards.
+function bundledInsights(text) {
+  if (text === null || text === undefined) return [];
+  try {
+    const doc = JSON.parse(text);
+    return Array.isArray(doc.insights) ? doc.insights : [];
+  } catch { return []; }
+}
+
+function readInsightsFile() {
+  const f = path.join(SRC, 'insights.json');
+  return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+}
+
 function bundle() {
   const entries = listJs(SRC).map((file) => {
     const key = path.relative(SRC, file).split(path.sep).join('/');
-    const code = fs.readFileSync(file, 'utf8').replace(/<\/(script)/gi, '<\\/$1');
+    const source = key === 'ai/insights-data.js'
+      ? `module.exports = ${JSON.stringify(bundledInsights(readInsightsFile()))};`
+      : fs.readFileSync(file, 'utf8');
+    const code = source.replace(/<\/(script)/gi, '<\\/$1');
     return `${JSON.stringify(key)}: function (module, exports, require) {\n${code}\n}`;
   });
   return `(function () {
@@ -74,4 +91,4 @@ function build() {
 }
 
 if (require.main === module) console.log(`index.html written (${build()} bytes)`);
-module.exports = { build };
+module.exports = { build, bundledInsights };

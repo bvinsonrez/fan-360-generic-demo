@@ -8,6 +8,9 @@ const { renderFan360 } = require('./tab-fan360');
 const { renderProfile } = require('./tab-profile');
 const { renderSegments } = require('./tab-segments');
 const { renderRecs } = require('./tab-recs');
+const aiPanelMod = require('./ai-panel');
+const { buildDigest, SUGGESTED } = require('../ai/digests');
+const insightsData = require('../ai/insights-data');
 
 const TAB_GROUPS = [
   { label: 'Your systems today', tabs: [
@@ -26,6 +29,7 @@ const TAB_IDS = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.id));
 
 const state = { tab: 'ticketing', role: 'sales', selectedFanId: null, segment: createSegmentState() };
 let model = null;
+let aiPanel = null;
 
 // Renderer signature: (container, { model, state, goTo, setState, payload }).
 const TABS = {
@@ -90,8 +94,9 @@ function render(payload) {
   renderTabBar();
   if (!model) return;
   const renderer = TABS[state.tab];
-  if (renderer) renderer(container, { model, state, goTo, setState, payload });
+  if (renderer) renderer(container, { model, state, goTo, setState, payload, notify: syncAi });
   else renderPlaceholder(container, state.tab);
+  syncAi();
 }
 
 function goTo(tabId, payload) {
@@ -107,8 +112,28 @@ function setState(patch) {
 
 function onTabClick(id) { goTo(id); }
 
+// AI rail: only exists when the build set a proxy URL. Any failure here must never break the demo.
+function initAi() {
+  aiPanel = null;
+  try {
+    const meta = document.querySelector('meta[name="ai-proxy"]');
+    const proxyUrl = meta && meta.content ? String(meta.content).trim() : '';
+    const root = document.getElementById('ai-panel');
+    if (!proxyUrl || !root) return;
+    aiPanel = aiPanelMod.createPanel(root, { proxyUrl, insights: insightsData, suggested: SUGGESTED });
+    root.removeAttribute('hidden');
+  } catch { aiPanel = null; }
+}
+
+// Called after every full render and, via ctx.notify, after in-tab repaints (filters, role, fan) so the digest stays current.
+function syncAi() {
+  if (!aiPanel || !model) return;
+  try { aiPanel.update(state.tab, buildDigest(state.tab, { model, state })); } catch { /* panel is optional */ }
+}
+
 function mount(m) {
   model = m;
+  initAi();
   render();
 }
 
