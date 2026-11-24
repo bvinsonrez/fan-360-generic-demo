@@ -10,20 +10,8 @@ const { createSegmentState, DEFAULT_FILTERS } = require('../src/segments');
 const { scaled, fmtCount, fmtMoney } = require('../src/format');
 const { COPY } = require('../src/config');
 
-function makeNode(tag) {
-  const n = {
-    tag, className: '', children: [], listeners: {}, style: {}, attrs: {}, _text: '', value: '',
-    appendChild(c) { this.children.push(c); return c; },
-    setAttribute(k, v) { this.attrs[k] = v; },
-    addEventListener(t, f) { this.listeners[t] = f; },
-    get textContent() { return this._text + this.children.map((c) => c.textContent).join(' '); },
-    set textContent(v) { this._text = v; this.children = []; },
-  };
-  return n;
-}
-globalThis.document = { createElement: makeNode };
-const walk = (n, fn) => { fn(n); n.children.forEach((c) => walk(c, fn)); };
-const find = (n, cls) => { const out = []; walk(n, (x) => { if (x.className.split(' ').includes(cls)) out.push(x); }); return out; };
+const { makeNode, walk, find, install } = require('./dom-stub');
+install();
 
 const M = buildModel();
 const ctxFor = (state, payload) => ({ model: M, state, goTo() {}, setState() {}, payload });

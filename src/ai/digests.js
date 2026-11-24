@@ -22,7 +22,7 @@ const SUGGESTED = {
   recs: ['Which segment should we start with and why?', 'What drives the top segment\'s projected value?', 'How is the projected value calculated?', 'Which segment is the riskiest bet?'],
 };
 
-const utf8Len = (s) => Buffer.byteLength(s, 'utf8');
+const utf8Len = (s) => new TextEncoder().encode(s).length; // works in the browser bundle and in Node
 const digestBytes = (d) => utf8Len(JSON.stringify(d));
 
 const isYear = (l) => /^\d{4}$/.test(String(l));
