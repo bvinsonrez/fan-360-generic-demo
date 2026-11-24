@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { buildModel } = require('../src/model');
 const { buildDigest, TAB_IDS } = require('../src/ai/digests');
-const { numbersIn, checkInsight } = require('../src/ai/numcheck');
+const { numbersIn, checkInsight } = require('../scripts/lib/numcheck');
 const { createSegmentState } = require('../src/segments');
 
 const real = path.join(__dirname, '..', 'src', 'insights.json');

@@ -217,3 +217,14 @@ test('model output is rendered as text only (no innerHTML)', async () => {
   assert.equal(bubble.textContent, '<img src=x onerror=alert(1)>');
   assert.ok(!('innerHTML' in bubble));
 });
+
+test('an answer longer than the proxy history cap is trimmed before it is sent back as history', async () => {
+  const long = 'y'.repeat(2000);
+  const { panel, send, reqs } = setup(async () => okStream([long]));
+  panel.update('fnb', digest('fnb'));
+  await send('first');
+  await send('second');
+  const h = reqs[1].body.history;
+  assert.equal(h.length, 2);
+  assert.ok(h[1].content.length <= 1500);
+});

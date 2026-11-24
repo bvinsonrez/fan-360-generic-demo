@@ -66,3 +66,21 @@ test('runbook: Anthropic steps, key warning, keychain form, plain style', () => 
   assert.ok(!/openrouter/i.test(t));
   assert.ok(!/—| - /.test(t), 'no em dashes or spaced hyphens');
 });
+
+test('runbook order: tests and leakcheck come before the proxy build, which is last before the push', () => {
+  const t = fs.readFileSync(path.join(root, 'docs', 'AI-PANEL-RUNBOOK.md'), 'utf8');
+  const at = (s) => { const i = t.indexOf(s); assert.ok(i >= 0, s); return i; };
+  const insights = at('npm run insights');
+  const tests = at('npm test');
+  const leak = at('leakcheck.sh');
+  const build = at('AI_PROXY_URL=<worker url> npm run build');
+  const push = at('Push.');
+  assert.ok(insights < tests && tests < leak && leak < build && build < push);
+  assert.match(t, /npm test.{0,200}rebuilds/s);
+});
+
+test('runbook D1 schema step runs from worker/ with a relative file', () => {
+  const t = fs.readFileSync(path.join(root, 'docs', 'AI-PANEL-RUNBOOK.md'), 'utf8');
+  assert.ok(t.includes('wrangler d1 execute fan360-ai --file schema.sql --remote'));
+  assert.ok(!t.includes('--file worker/schema.sql --remote'));
+});

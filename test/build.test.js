@@ -58,3 +58,7 @@ test('insights.json is embedded when present, empty array otherwise', () => {
   assert.deepEqual(bundledInsights(JSON.stringify(doc)), doc.insights);
   assert.deepEqual(bundledInsights('not json'), []);
 });
+
+test('bundle has no regex lookbehind (older Safari rejects the whole script)', () => {
+  assert.ok(!/\(\?<[!=]/.test(html));
+});

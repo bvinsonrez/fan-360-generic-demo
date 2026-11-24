@@ -5,6 +5,7 @@ const { streamChat, analyze, AiUnavailable } = require('../ai/client');
 const UNAVAILABLE = 'AI assistant unavailable right now';
 const MAX_QUESTION = 500;
 const MAX_HISTORY = 6;
+const MAX_TURN_CHARS = 1500; // the proxy rejects any history turn longer than this
 
 function node(tag, className, text) {
   const n = document.createElement(tag);
@@ -150,7 +151,7 @@ function createPanel(root, opts) {
       }
       if (myGen !== gen) return;
       if (!answer) throw new AiUnavailable('empty answer');
-      st.turns.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+      st.turns.push({ role: 'user', content: question }, { role: 'assistant', content: answer.slice(0, MAX_TURN_CHARS) });
     } catch (e) {
       if (myGen !== gen) return;
       bubble.className = 'ai-msg ai-error';

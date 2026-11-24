@@ -1,3 +1,4 @@
+// Build-time only (kept out of src/ so it is never bundled into the page: it uses regex lookbehind).
 // Number check for generated insights: every number in the text must appear in the digest,
 // or match one at the precision the text writes it ("38%" matches 38.4).
 const UNIT = { K: 1e3, M: 1e6, B: 1e9 };

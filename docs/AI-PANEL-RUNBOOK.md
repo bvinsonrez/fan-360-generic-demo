@@ -14,14 +14,14 @@ Store the key once with `security add-generic-password -s anthropic-fan360 -a "$
 
 1. Install the Cloudflare CLI and sign in: `npm i -g wrangler`, then `wrangler login`.
 2. Create the database: `wrangler d1 create fan360-ai`. Paste the printed database id into `worker/wrangler.toml` in place of REPLACE_WITH_D1_DATABASE_ID.
-3. Create the tables: `wrangler d1 execute fan360-ai --file worker/schema.sql --remote`.
+3. Create the tables. Run this from the `worker` folder: `wrangler d1 execute fan360-ai --file schema.sql --remote`.
 4. Create the Anthropic key at platform.claude.com. Make it in its own workspace and set a monthly spend limit on that workspace before you use the key. Save the key to Keychain as described above.
-5. Store the secrets in the Worker. Run these from the `worker` folder: `wrangler secret put ANTHROPIC_API_KEY` (paste the key when prompted) and `wrangler secret put IP_SALT` (paste any long random string).
+5. Store the secrets in the Worker. Run these from the `worker` folder: `wrangler secret put ANTHROPIC_API_KEY` (paste the key when prompted) and `wrangler secret put IP_SALT` (paste any long random string; the Worker needs it to hash IPs safely).
 6. Deploy: run `wrangler deploy` in `worker/`. Note the Worker URL it prints.
-7. Build the demo with the proxy URL: `AI_PROXY_URL=<worker url> npm run build`.
-8. Generate the insight cards if `src/insights.json` is not committed yet: `ANTHROPIC_API_KEY=$(security find-generic-password -s anthropic-fan360 -w) npm run insights`. Read the diff of `src/insights.json` and approve the wording before you commit it.
-9. Run the tests: `npm test`. For the release gate use `INSIGHTS_REQUIRED=1 RESERVED_FIGURES_FILE=../fan-360-leakcheck/figures.txt npm test`.
-10. Run the leak check: `bash ../fan-360-leakcheck/leakcheck.sh .`
+7. Generate the insight cards if `src/insights.json` is not committed yet: `ANTHROPIC_API_KEY=$(security find-generic-password -s anthropic-fan360 -w) npm run insights`. Read the diff of `src/insights.json` and approve the wording before you commit it.
+8. Run the tests: `npm test`. For the release gate use `INSIGHTS_REQUIRED=1 RESERVED_FIGURES_FILE=../fan-360-leakcheck/figures.txt npm test`. Note that `npm test` rebuilds `index.html` without a proxy URL, so the proxy build must come after it (step 10).
+9. Run the leak check: `bash ../fan-360-leakcheck/leakcheck.sh .`
+10. Build the demo with the proxy URL, last: `AI_PROXY_URL=<worker url> npm run build`. Open `index.html` and confirm the line `<meta name="ai-proxy" content="...">` holds your Worker URL, not an empty value. Do not run `npm test` or `npm run build` again before you push, or the URL is lost.
 11. Push.
 
 ## Reading what prospects asked
