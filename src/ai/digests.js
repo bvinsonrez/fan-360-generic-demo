@@ -2,7 +2,7 @@
 // facts and chart values are exactly what the screen shows, so the model quotes rather than calculates.
 const { CHANNELS, SCALE } = require('../config');
 const { scaled, fmtCount, fmtMoney, fmtPct } = require('../format');
-const { applyFilters, consentWaterfall, projectResults, projectionDisplay, DEFAULT_FILTERS } = require('../segments');
+const { applyFilters, consentWaterfall, projectResults, projectionDisplay, assumptionText, DEFAULT_FILTERS } = require('../segments');
 const { fanProfileView } = require('../views-profile');
 
 const TAB_IDS = ['ticketing', 'fnb', 'groups', 'fan360', 'profile', 'segments', 'recs'];
@@ -136,6 +136,7 @@ function segmentsDigest(ctx) {
     const disp = projectionDisplay(proj).perChannel[0];
     facts.push({ label: `Eligible after consent, ${ch.label}`, value: fmtCount(scaled(w.eligible)) });
     for (const r of disp.rows) facts.push({ label: `${ch.label}: ${r.label}`, value: r.value });
+    facts.push({ label: `${ch.label}: assumptions`, value: assumptionText(ch) });
     rev.labels.push(ch.label); rev.data.push(Math.round(scaled(proj.perChannel[0].revenue)));
     if (i === 0) {
       charts.push({
@@ -156,6 +157,8 @@ function recsDigest(model) {
     facts: recs.flatMap((r) => [
       { label: r.name, value: `${fmtCount(scaled(r.matched))} fans match, ${fmtCount(scaled(r.eligible))} eligible by email, projected ${fmtMoney(r.projectedValue)}` },
       { label: `${r.name}: evidence`, value: `${r.evidence.label}: ${r.evidence.segmentValue} vs ${r.evidence.baselineValue}` },
+      { label: `${r.name}: rule`, value: r.ruleText },
+      { label: `${r.name}: value assumption`, value: r.valueAssumption },
     ]),
     charts: [
       { id: 'projectedValue', title: 'Projected value by segment', unit: 'money', labels: recs.map((r) => r.name), series: [{ name: 'Projected value', data: recs.map((r) => Math.round(r.projectedValue)) }] },

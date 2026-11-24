@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T20:55:53.849Z",
+  "generatedAt": "2026-11-24T21:45:32.652Z",
   "model": "claude-haiku-5-5",
   "insights": [
     {
@@ -60,9 +60,9 @@
     },
     {
       "tab": "segments",
-      "summary": "In this default segment, 273K fans are eligible for Email after consent, and the projected Email revenue is $689K. The 498K fans matching the filters are reduced by the consent steps shown in the waterfall.",
-      "trend": "The consent waterfall removes 166K fans with no opt-in on record and 47K who opted out before the $689K Email projection is shown.",
-      "action": "Confirm the 273K eligible fans and the $689K Email projection before building an Email campaign from this default segment.",
+      "summary": "In this default segment, 273K fans are eligible for email after consent, and projected email revenue is $689K. Email is the only channel shown in the projected revenue view.",
+      "trend": "The consent waterfall steps down through 166K fans with no opt-in on record, 47K opted out, 9K Do-not-contact, and 3K minors, and the projected revenue chart shows one channel, Email, at $689K.",
+      "action": "Use the 273K eligible email fans as the audience for the next email outreach, and confirm the $689K projection against its stated share-of-eligible-fans assumptions before sharing it.",
       "sources": [
         "waterfall",
         "projectedRevenue"
@@ -70,9 +70,9 @@
     },
     {
       "tab": "recs",
-      "summary": "Slipping Members has a projected value of $868K from 3.33K fans eligible by email, and Kids Club families without a plan follow at $664K from 16.0K eligible fans. The two segments together account for the largest share of projected value in this tab.",
-      "trend": "Kids Club families without a plan have 16.0K eligible fans by email, yet their projected value of $664K sits below the $868K projected for Slipping Members.",
-      "action": "Start with the 3.33K Slipping Members eligible by email, since that segment has the highest projected value of $868K in the chart.",
+      "summary": "Six segments are sized, with Slipping Members projected at $868K from 3.33K fans eligible by email. Kids Club families without a plan follow at $664K, and the other four segments each project $200K or less.",
+      "trend": "Projected value does not track eligible fan count: Kids Club families have 16.0K fans eligible by email against 3.33K for Slipping Members, yet they project $664K against $868K.",
+      "action": "Prioritize the save offer by email to the 3.33K Slipping Members eligible fans, the segment projecting $868K.",
       "sources": [
         "projectedValue",
         "eligibleBySegment"

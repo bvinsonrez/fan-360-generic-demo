@@ -86,3 +86,23 @@ test('no reserved figure in any digest or suggested question', { skip: !process.
   const texts = [...TAB_IDS.map((t) => JSON.stringify(buildDigest(t, ctx()))), ...Object.values(SUGGESTED).flat()];
   for (const s of texts) for (const r of reserved) assert.ok(!new RegExp('(^|[^0-9.,$])' + esc(r) + '($|[^0-9])').test(s), `reserved ${r}`);
 });
+
+test('recs digest carries each rule and value assumption so "how is it calculated" is answerable', () => {
+  const d = buildDigest('recs', ctx());
+  for (const r of M.recommendations) {
+    assert.ok(d.facts.some((f) => f.label === `${r.name}: rule` && f.value === r.ruleText), `rule ${r.id}`);
+    assert.ok(d.facts.some((f) => f.label === `${r.name}: value assumption` && f.value === r.valueAssumption), `assumption ${r.id}`);
+  }
+});
+
+test('segments digest carries the stated assumptions for each selected channel', () => {
+  const { assumptionText } = require('../src/segments');
+  const { CHANNELS } = require('../src/config');
+  const state = { ...createSegmentState(), channelIds: ['email', 'sms'] };
+  const d = buildDigest('segments', ctx({ segment: state }));
+  for (const id of ['email', 'sms']) {
+    const ch = CHANNELS.find((c) => c.id === id);
+    assert.ok(d.facts.some((f) => f.label === `${ch.label}: assumptions` && f.value === assumptionText(ch)), id);
+  }
+  assert.ok(!d.facts.some((f) => f.label === 'Team app push: assumptions'));
+});
